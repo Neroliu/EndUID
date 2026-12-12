@@ -41,6 +41,7 @@ GUIDE_WIKI_URL = (
     "?mainTypeId=2&subTypeId=11&gameEntryId={item_id}"
 )
 JPG_MAX_DIMENSION = 65535
+STITCH_MAX_WIDTH = 2000
 
 _guide_map: dict | None = None
 _guide_map_last_attempt: float = 0
@@ -509,7 +510,7 @@ async def _download_and_stitch(
     if len(images) == 1:
         return compress_image_to_jpg(images[0], max_size_mb)
 
-    max_width = max(img.width for img in images)
+    max_width = min(max(img.width for img in images), STITCH_MAX_WIDTH)
     total_height = 0
     for img in images:
         scale = max_width / img.width

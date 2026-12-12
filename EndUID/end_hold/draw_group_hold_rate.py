@@ -15,6 +15,7 @@ from ..utils.player_store import resolve_player_path, read_player_json
 from ..utils.render_utils import render_html, image_to_base64, get_image_b64_with_cache
 from ..utils.api.model import CardDetailResponse
 from ..utils.database.models import EndBind
+from ..end_gacha.pool_meta import get_pool_meta
 from .draw_hold_rate import (
     end_templates,
     LOGO_PATH,
@@ -22,6 +23,7 @@ from .draw_hold_rate import (
     POT_MAX,
     FILTER_LABELS,
     _parse_filter,
+    _is_admin,
     _passes_filter,
     _potentials,
 )
@@ -129,10 +131,13 @@ async def draw_group_hold_rate_img(ev: Event) -> Union[bytes, str]:
         return f"❌ 本群近 {VALID_DAYS} 天内无更新的角色数据，先用「卡片」刷新后即可统计"
 
     flt = _parse_filter(ev.text)
+    std_chars = set((await get_pool_meta())["standard_chars"])
 
     entries = []
     for cid, s in stats.items():
-        if not _passes_filter(flt, s["rarity"], s["name"]):
+        if _is_admin(s["name"]):
+            continue
+        if not _passes_filter(flt, s["rarity"], s["name"], std_chars):
             continue
         hold_rate = round(s["count"] / valid_n * 100, 2)
         pot_rate = {p: c / valid_n * 100 for p, c in s["pots"].items()}

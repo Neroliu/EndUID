@@ -61,7 +61,7 @@ class EndBind(Bind, table=True):
     )
 
     @classmethod
-    @with_session
+    @with_read_session
     async def get_group_all_binds(
         cls,
         session: AsyncSession,
@@ -99,7 +99,7 @@ class EndBind(Bind, table=True):
         )
 
     @classmethod
-    @with_session
+    @with_read_session
     async def get_binds_by_uid(
         cls,
         session: AsyncSession,
@@ -263,7 +263,7 @@ class EndBind(Bind, table=True):
         return []
 
     @classmethod
-    @with_session
+    @with_read_session
     async def get_group_ids(
         cls,
         session: AsyncSession,
@@ -354,7 +354,7 @@ class EndUser(User, table=True):
     last_cred_request_time: Optional[int] = Field(default=None, title="上次请求 cred 时间（秒）")
 
     @classmethod
-    @with_session
+    @with_read_session
     async def select_data_by_cred(
         cls,
         session: AsyncSession,
@@ -371,7 +371,7 @@ class EndUser(User, table=True):
         return data[0] if data else None
 
     @classmethod
-    @with_session
+    @with_read_session
     async def select_end_user(
         cls,
         session: AsyncSession,
